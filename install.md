@@ -3,9 +3,10 @@
 ## Prerequisites
 
 - **Git and Bash** for cloning and running the setup script
-- **Flutter SDK** 3.24.0+ (Dart SDK ^3.6.0)
+- **Flutter SDK** 3.35.7 (Dart 3.9.2)
 - **Docker** (for devcontainer workflow)
-- **Android SDK** / **Xcode** (for native builds)
+- **JDK 17 or 21** and **Android SDK Platform 36** for Android builds
+- **Xcode** for iOS builds
 - **VS Code** with Dart and Flutter extensions (recommended)
 
 ## Repository Structure
@@ -53,12 +54,12 @@ bash scripts/setup-dartwing-project.sh --help
 
 ### 3. Initialize the Flutter library for app builds
 
-Building the app requires access to the repository and commit pinned by
-the app's `lib/dart_wing` submodule. The public `flutter/` checkout on
-`main` contains the license and does not supply that pinned library.
-With access to the submodule repository, initialize it from the Dartwing root:
+The app pins the public [dartwing-flutter repository](https://github.com/opensoft/dartwing-flutter)
+at `app/lib/dart_wing/`. Initialize it from the Dartwing root. The sync also
+updates the URL in older checkouts.
 
 ```bash
+git -C app submodule sync -- lib/dart_wing
 git -C app submodule update --init -- lib/dart_wing
 ```
 
@@ -66,11 +67,12 @@ git -C app submodule update --init -- lib/dart_wing
 
 ## Building the App
 
-### Install dependencies
+### Build a debug APK (Android)
 
 ```bash
 cd app
-flutter pub get
+flutter pub get --enforce-lockfile
+flutter build apk --debug --no-pub
 ```
 
 ### Analyze for errors
@@ -87,8 +89,10 @@ flutter run
 
 ### Build release APK (Android)
 
+Set up the Android release keystore before running this command.
+
 ```bash
-flutter build apk
+flutter build apk --release
 ```
 
 ### Build release IPA (iOS)
@@ -262,7 +266,7 @@ GetIt.I<NetworkService>().qaModeEnabled = !bool.fromEnvironment('dart.vm.product
 ## Troubleshooting
 
 **`app/lib/dart_wing/` is empty**
-Initialize the app's pinned library with `git -C app submodule update --init -- lib/dart_wing`.
+Run the submodule sync and update commands in the quickstart above.
 
 **`flutter analyze` shows import errors for `dart_wing/...`**
 Check that the pinned library is present in `app/lib/dart_wing/`.

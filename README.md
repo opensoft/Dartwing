@@ -15,9 +15,14 @@ This is the root directory of the Dartwing Project Orchestrator. This repository
    bash scripts/setup-dartwing-project.sh --skip-update-project
    ```
 
-This clones all four public component repositories over HTTPS. See the
-[installation guide](install.md) for the additional dependency required to build
-the Flutter app.
+3. **Initialize the app's pinned Flutter library:**
+   ```bash
+   git -C app submodule sync -- lib/dart_wing
+   git -C app submodule update --init -- lib/dart_wing
+   ```
+
+All component checkouts use public HTTPS URLs. The
+[installation guide](install.md#building-the-app) covers the Android APK build.
 
 ## Project Components
 
