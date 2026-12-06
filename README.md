@@ -6,30 +6,29 @@ This is the root directory of the Dartwing Project Orchestrator. This repository
 
 1. **Clone this repository:**
    ```bash
-   git clone [this-repo-url] dartwing
+   git clone https://github.com/opensoft/Dartwing.git dartwing
    cd dartwing
    ```
 
 2. **Run the setup script:**
    ```bash
-   ./scripts/setup-dartwing-project.sh
+   bash scripts/setup-dartwing-project.sh --skip-update-project
    ```
 
-That's it! The script will automatically:
-- Clone the Flutter app, gatekeeper service, and shared library repositories
-- Run the update-project script to configure your development environment
-- Set up devcontainer configurations
+This clones all four public component repositories over HTTPS. See the
+[installation guide](install.md) for the additional dependency required to build
+the Flutter app.
 
 ## Project Components
 
-The Dartwing project consists of three separate repositories:
+The Dartwing project has four component repositories:
 
 | Component | Directory | Description | Repository |
 |-----------|-----------|-------------|------------|
-| **Flutter App** | `app/` | Mobile application built with Flutter | `https://github.com/opensoft/Dartwing-app` |
-| **Gatekeeper Service** | `gateway/` | .NET backend API service | `https://github.com/opensoft/Dartwing-gatekeeper` |
-| **Flutter Library** | `flutter/` | Shared Flutter components and utilities | `https://github.com/opensoft/dartwing-flutter` |
-| **Frappe Integration** | `frappe/` | Frappe ERP integration module | `https://github.com/opensoft/Dartwing-frappe` |
+| **Flutter App** | `app/` | Mobile application built with Flutter | [dartwing-app](https://github.com/opensoft/dartwing-app) |
+| **Gateway Service** | `gateway/` | .NET backend API service | [dartwing-gateway](https://github.com/opensoft/dartwing-gateway) |
+| **Flutter Library** | `flutter/` | Shared Flutter components and utilities | [dartwing-flutter](https://github.com/opensoft/dartwing-flutter) |
+| **Frappe Integration** | `frappe/` | Frappe ERP integration module | [dartwing-frappe](https://github.com/opensoft/dartwing-frappe) |
 
 ## Development Workflow
 
@@ -47,7 +46,7 @@ To pull the latest changes from all component repositories:
 
 ### Setup Script Options
 ```bash
-# Clone/update specific branch (default: develop)
+# Clone/update specific branch (default: main)
 ./scripts/setup-dartwing-project.sh --branch feature/my-branch
 
 # Skip running the update-project configuration script  

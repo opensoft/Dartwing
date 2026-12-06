@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Git** with SSH access to `github.com/opensoft`
+- **Git and Bash** for cloning and running the setup script
 - **Flutter SDK** 3.24.0+ (Dart SDK ^3.6.0)
 - **Docker** (for devcontainer workflow)
 - **Android SDK** / **Xcode** (for native builds)
@@ -16,12 +16,12 @@ Dartwing is a multi-repo project managed by an orchestrator:
 Dartwing/                          # Orchestrator (this repo)
 ├── app/                           # Flutter mobile app   (dartwing-app)
 ├── flutter/                       # Shared Flutter lib   (dartwing-flutter)
-├── gateway/                       # .NET backend         (dartwing-gatekeeper)
+├── gateway/                       # .NET backend         (dartwing-gateway)
 ├── frappe/                        # Frappe integration    (dartwing-frappe)
 └── scripts/
 ```
 
-The **app** depends on the **flutter lib**. The library files are symlinked into `app/lib/dart_wing/` during project setup.
+The app expects a pinned Flutter library submodule at `app/lib/dart_wing/`.
 
 ---
 
@@ -30,16 +30,16 @@ The **app** depends on the **flutter lib**. The library files are symlinked into
 ### 1. Clone the orchestrator
 
 ```bash
-git clone git@github.com:opensoft/dartwing.git Dartwing
+git clone https://github.com/opensoft/Dartwing.git Dartwing
 cd Dartwing
 ```
 
 ### 2. Run the setup script
 
-This clones all component repos and configures the workspace:
+This clones all four public component repos:
 
 ```bash
-bash scripts/setup-dartwing-project.sh
+bash scripts/setup-dartwing-project.sh --skip-update-project
 ```
 
 Options:
@@ -47,26 +47,19 @@ Options:
 # Use a specific branch across all repos
 bash scripts/setup-dartwing-project.sh --branch di-based-framework
 
-# Skip the update-project configuration step
-bash scripts/setup-dartwing-project.sh --skip-update-project
-
-# Validate devcontainer builds after setup
-bash scripts/setup-dartwing-project.sh --test-devcontainers
+# Show all options
+bash scripts/setup-dartwing-project.sh --help
 ```
 
-### 3. Verify the library symlink
+### 3. Initialize the Flutter library for app builds
 
-The setup script links the flutter lib into the app. Confirm:
-
-```bash
-ls app/lib/dart_wing/
-```
-
-You should see `core/`, `network/`, `gui/`, `localization/`, etc. If the directory is empty, the symlink was not created — re-run the setup script or manually link:
+Building the app requires access to the repository and commit pinned by
+the app's `lib/dart_wing` submodule. The public `flutter/` checkout on
+`main` contains the license and does not supply that pinned library.
+With access to the submodule repository, initialize it from the Dartwing root:
 
 ```bash
-# From the Dartwing root
-ln -s "$(pwd)/flutter" app/lib/dart_wing
+git -C app submodule update --init -- lib/dart_wing
 ```
 
 ---
@@ -116,7 +109,8 @@ flutter pub run build_runner build --delete-conflicting-outputs
 
 ## Working with the Flutter Library
 
-The library at `flutter/` is **not a standalone Flutter project** — it has no `pubspec.yaml` and requires no separate build step. Its source files are symlinked into `app/lib/dart_wing/` and compiled directly as part of the app. All dependencies are declared in `app/pubspec.yaml`.
+The library checked out under `app/lib/dart_wing/` is compiled as part of the
+app. Dependencies are declared in `app/pubspec.yaml`.
 
 You only ever run `flutter pub get`, `flutter analyze`, `flutter run`, and `flutter build` from the `app/` directory.
 
@@ -124,16 +118,16 @@ You only ever run `flutter pub get`, `flutter analyze`, `flutter run`, and `flut
 
 | Directory | Purpose |
 |-----------|---------|
-| `flutter/core/` | App state, auth, DI, logging, data models |
-| `flutter/network/` | REST client, API implementations, PaperTrail |
-| `flutter/gui/` | Shared widgets, pages, theming, routing |
-| `flutter/localization/` | i18n (en.json, de.json) |
+| `app/lib/dart_wing/core/` | App state, auth, DI, logging, data models |
+| `app/lib/dart_wing/network/` | REST client, API implementations, PaperTrail |
+| `app/lib/dart_wing/gui/` | Shared widgets, pages, theming, routing |
+| `app/lib/dart_wing/localization/` | i18n (en.json, de.json) |
 
 ### Making library changes
 
-1. Edit files in `flutter/` directly
-2. Changes are immediately reflected in the app (via symlink)
-3. Run `flutter analyze` and `flutter run` from `app/` to verify
+1. Make library changes in its own repository checkout.
+2. Update the app's submodule pin to the intended library commit.
+3. Run `flutter analyze` and `flutter run` from `app/` to verify.
 
 ### DI Architecture
 
@@ -159,7 +153,8 @@ Registered services:
 
 ## Devcontainer Workflow
 
-Both `app/` and `flutter/` have `.devcontainer/` configurations for containerized development.
+The app checkout and the Flutter library's `develop` branch have
+`.devcontainer/` configurations for containerized development.
 
 ### App devcontainer
 
@@ -177,6 +172,7 @@ code .
 
 ```bash
 cd flutter
+git switch develop
 code .
 ```
 
@@ -266,10 +262,10 @@ GetIt.I<NetworkService>().qaModeEnabled = !bool.fromEnvironment('dart.vm.product
 ## Troubleshooting
 
 **`app/lib/dart_wing/` is empty**
-The symlink to the flutter lib is missing. Re-run `bash scripts/setup-dartwing-project.sh` or create the link manually.
+Initialize the app's pinned library with `git -C app submodule update --init -- lib/dart_wing`.
 
 **`flutter analyze` shows import errors for `dart_wing/...`**
-Same cause — the library symlink is not set up.
+Check that the pinned library is present in `app/lib/dart_wing/`.
 
 **Keycloak login fails**
 Verify the redirect URI scheme `com.opensoft.dartwing` is registered in your Android/iOS configuration and matches the Keycloak client settings.
