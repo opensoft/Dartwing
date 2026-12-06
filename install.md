@@ -21,7 +21,7 @@ Dartwing/                          # Orchestrator (this repo)
 └── scripts/
 ```
 
-The **app** depends on the **flutter lib**. Before building, verify that the library is linked into `app/lib/dart_wing/`.
+The app expects a pinned Flutter library submodule at `app/lib/dart_wing/`.
 
 ---
 
@@ -51,18 +51,15 @@ bash scripts/setup-dartwing-project.sh --branch di-based-framework
 bash scripts/setup-dartwing-project.sh --help
 ```
 
-### 3. Verify the library symlink
+### 3. Initialize the Flutter library for app builds
 
-Before building the app, check the library link:
-
-```bash
-ls app/lib/dart_wing/
-```
-
-You should see `core/`, `network/`, `gui/`, and `localization/`. If the link is missing, create it from the Dartwing root:
+Building the app requires access to the repository and commit pinned by
+the app's `lib/dart_wing` submodule. The public `flutter/` checkout on
+`main` contains the license and does not supply that pinned library.
+With access to the submodule repository, initialize it from the Dartwing root:
 
 ```bash
-ln -s ../../flutter app/lib/dart_wing
+git -C app submodule update --init -- lib/dart_wing
 ```
 
 ---
@@ -112,7 +109,8 @@ flutter pub run build_runner build --delete-conflicting-outputs
 
 ## Working with the Flutter Library
 
-The library at `flutter/` is **not a standalone Flutter project** — it has no `pubspec.yaml` and requires no separate build step. Its source files are symlinked into `app/lib/dart_wing/` and compiled directly as part of the app. All dependencies are declared in `app/pubspec.yaml`.
+The library checked out under `app/lib/dart_wing/` is compiled as part of the
+app. Dependencies are declared in `app/pubspec.yaml`.
 
 You only ever run `flutter pub get`, `flutter analyze`, `flutter run`, and `flutter build` from the `app/` directory.
 
@@ -120,16 +118,16 @@ You only ever run `flutter pub get`, `flutter analyze`, `flutter run`, and `flut
 
 | Directory | Purpose |
 |-----------|---------|
-| `flutter/core/` | App state, auth, DI, logging, data models |
-| `flutter/network/` | REST client, API implementations, PaperTrail |
-| `flutter/gui/` | Shared widgets, pages, theming, routing |
-| `flutter/localization/` | i18n (en.json, de.json) |
+| `app/lib/dart_wing/core/` | App state, auth, DI, logging, data models |
+| `app/lib/dart_wing/network/` | REST client, API implementations, PaperTrail |
+| `app/lib/dart_wing/gui/` | Shared widgets, pages, theming, routing |
+| `app/lib/dart_wing/localization/` | i18n (en.json, de.json) |
 
 ### Making library changes
 
-1. Edit files in `flutter/` directly
-2. Changes are immediately reflected in the app (via symlink)
-3. Run `flutter analyze` and `flutter run` from `app/` to verify
+1. Make library changes in its own repository checkout.
+2. Update the app's submodule pin to the intended library commit.
+3. Run `flutter analyze` and `flutter run` from `app/` to verify.
 
 ### DI Architecture
 

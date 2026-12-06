@@ -16,7 +16,8 @@ This is the root directory of the Dartwing Project Orchestrator. This repository
    ```
 
 This clones all four public component repositories over HTTPS. See the
-[installation guide](install.md) for workspace configuration and app build steps.
+[installation guide](install.md) for the additional dependency required to build
+the Flutter app.
 
 ## Project Components
 
