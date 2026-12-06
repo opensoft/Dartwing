@@ -153,7 +153,8 @@ Registered services:
 
 ## Devcontainer Workflow
 
-Both `app/` and `flutter/` have `.devcontainer/` configurations for containerized development.
+The app checkout and the Flutter library's `develop` branch have
+`.devcontainer/` configurations for containerized development.
 
 ### App devcontainer
 
@@ -171,6 +172,7 @@ code .
 
 ```bash
 cd flutter
+git switch develop
 code .
 ```
 
@@ -260,10 +262,10 @@ GetIt.I<NetworkService>().qaModeEnabled = !bool.fromEnvironment('dart.vm.product
 ## Troubleshooting
 
 **`app/lib/dart_wing/` is empty**
-The symlink to the flutter lib is missing. Re-run `bash scripts/setup-dartwing-project.sh` or create the link manually.
+Initialize the app's pinned library with `git -C app submodule update --init -- lib/dart_wing`.
 
 **`flutter analyze` shows import errors for `dart_wing/...`**
-Same cause — the library symlink is not set up.
+Check that the pinned library is present in `app/lib/dart_wing/`.
 
 **Keycloak login fails**
 Verify the redirect URI scheme `com.opensoft.dartwing` is registered in your Android/iOS configuration and matches the Keycloak client settings.
