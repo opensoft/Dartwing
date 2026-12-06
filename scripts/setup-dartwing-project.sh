@@ -11,10 +11,10 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Repository URLs
-APP_REPO="git@github.com:opensoft/dartwing-app.git"
-GATEKEEPER_REPO="git@github.com:opensoft/dartwing-gatekeeper.git"
-FLUTTER_REPO="git@github.com:opensoft/dartwing-flutter.git"
-FRAPPE_REPO="git@github.com:opensoft/dartwing-frappe.git"
+APP_REPO="https://github.com/opensoft/dartwing-app.git"
+GATEWAY_REPO="https://github.com/opensoft/dartwing-gateway.git"
+FLUTTER_REPO="https://github.com/opensoft/dartwing-flutter.git"
+FRAPPE_REPO="https://github.com/opensoft/dartwing-frappe.git"
 
 # Default branch
 DEFAULT_BRANCH="main"
@@ -190,7 +190,7 @@ done
 # Clone or update repositories
 SETUP_FAILED=false
 clone_or_update_repo "Flutter App" "$APP_REPO" "app" "$BRANCH" || SETUP_FAILED=true
-clone_or_update_repo "Gatekeeper Service" "$GATEKEEPER_REPO" "gateway" "$BRANCH" || SETUP_FAILED=true
+clone_or_update_repo "Gateway Service" "$GATEWAY_REPO" "gateway" "$BRANCH" || SETUP_FAILED=true
 clone_or_update_repo "Flutter Library" "$FLUTTER_REPO" "flutter" "$BRANCH" || SETUP_FAILED=true
 clone_or_update_repo "Frappe Integration" "$FRAPPE_REPO" "frappe" "$BRANCH" || SETUP_FAILED=true
 

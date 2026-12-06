@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Git** with SSH access to `github.com/opensoft`
+- **Git and Bash** for cloning and running the setup script
 - **Flutter SDK** 3.24.0+ (Dart SDK ^3.6.0)
 - **Docker** (for devcontainer workflow)
 - **Android SDK** / **Xcode** (for native builds)
@@ -16,12 +16,12 @@ Dartwing is a multi-repo project managed by an orchestrator:
 Dartwing/                          # Orchestrator (this repo)
 ├── app/                           # Flutter mobile app   (dartwing-app)
 ├── flutter/                       # Shared Flutter lib   (dartwing-flutter)
-├── gateway/                       # .NET backend         (dartwing-gatekeeper)
+├── gateway/                       # .NET backend         (dartwing-gateway)
 ├── frappe/                        # Frappe integration    (dartwing-frappe)
 └── scripts/
 ```
 
-The **app** depends on the **flutter lib**. The library files are symlinked into `app/lib/dart_wing/` during project setup.
+The **app** depends on the **flutter lib**. Before building, verify that the library is linked into `app/lib/dart_wing/`.
 
 ---
 
@@ -30,16 +30,16 @@ The **app** depends on the **flutter lib**. The library files are symlinked into
 ### 1. Clone the orchestrator
 
 ```bash
-git clone git@github.com:opensoft/dartwing.git Dartwing
+git clone https://github.com/opensoft/Dartwing.git Dartwing
 cd Dartwing
 ```
 
 ### 2. Run the setup script
 
-This clones all component repos and configures the workspace:
+This clones all four public component repos:
 
 ```bash
-bash scripts/setup-dartwing-project.sh
+bash scripts/setup-dartwing-project.sh --skip-update-project
 ```
 
 Options:
@@ -47,26 +47,22 @@ Options:
 # Use a specific branch across all repos
 bash scripts/setup-dartwing-project.sh --branch di-based-framework
 
-# Skip the update-project configuration step
-bash scripts/setup-dartwing-project.sh --skip-update-project
-
-# Validate devcontainer builds after setup
-bash scripts/setup-dartwing-project.sh --test-devcontainers
+# Show all options
+bash scripts/setup-dartwing-project.sh --help
 ```
 
 ### 3. Verify the library symlink
 
-The setup script links the flutter lib into the app. Confirm:
+Before building the app, check the library link:
 
 ```bash
 ls app/lib/dart_wing/
 ```
 
-You should see `core/`, `network/`, `gui/`, `localization/`, etc. If the directory is empty, the symlink was not created — re-run the setup script or manually link:
+You should see `core/`, `network/`, `gui/`, and `localization/`. If the link is missing, create it from the Dartwing root:
 
 ```bash
-# From the Dartwing root
-ln -s "$(pwd)/flutter" app/lib/dart_wing
+ln -s ../../flutter app/lib/dart_wing
 ```
 
 ---
